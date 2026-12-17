@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AION CREATIVE UNION — We See Beyond</title>
-  <meta name="description" content="AION Creative Union — Where Imagination Becomes Reality. Exploring ideas, creating experiences, and bringing imagination into reality." />
+  <title>AION HUB — AION Creative Union</title>
+  <meta name="description" content="AION HUB — Official digital studio platform of AION Creative Union. Where Imagination Becomes Reality." />
 
   <!-- Fonts: Inter for crisp futuristic minimalism & JetBrains Mono for the ASCII Eye and telemetry -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,9 +48,11 @@
       --accent-bright: #a855f7;
 
       /* Adjustable Custom Logo Dimensions (Aspect Ratio Always Preserved) */
-      --logo-height-nav: 28px;
-      --logo-height-hero: 42px;
-      --logo-height-footer: 24px;
+      --logo-height-nav: 38px;
+      --logo-height-nav-mobile: 32px;
+      --logo-hero-height: clamp(220px, 46vh, 460px);
+      --logo-hero-stage-h: clamp(235px, 48vh, 485px);
+      --logo-height-footer: 32px;
     }
 
     *, *::before, *::after {
@@ -89,16 +91,87 @@
       object-fit: contain;
       object-position: left center;
     }
-    .aion-logo-nav {
-      height: var(--logo-height-nav);
-    }
-    .aion-logo-hero {
-      height: var(--logo-height-hero);
-      max-width: 240px;
-      object-position: center;
-    }
     .aion-logo-footer {
       height: var(--logo-height-footer);
+    }
+
+    /* Single Persistent Morphing Brand Element (Center Hero <-> Top-Left Dock) */
+    #aion-persistent-brand {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      transform-origin: center center;
+      will-change: transform;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #aion-persistent-brand.is-ready {
+      opacity: 1;
+    }
+    /* Keep the giant logo behind the mobile navigation drawer when menu is open */
+    body.mobile-menu-open #aion-persistent-brand {
+      z-index: 30;
+    }
+    .aion-brand-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      padding: 6px 10px;
+      transition: background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
+      border: 1px solid transparent;
+      background-color: transparent;
+    }
+    #aion-persistent-brand.is-floating-dock .aion-brand-inner {
+      background-color: rgba(5, 5, 7, 0.68);
+      border-color: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .aion-brand-enter {
+      animation: brandCinematicIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes brandCinematicIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .aion-morph-logo-img {
+      display: block;
+      height: var(--logo-hero-height);
+      width: auto;
+      max-width: min(94vw, 960px);
+      object-fit: contain;
+      object-position: center;
+      border-radius: 18px;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 28px rgba(0, 0, 0, 0.72);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .aion-morph-fallback {
+      display: inline-flex;
+      align-items: baseline;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: clamp(5.5rem, 22vw, 15rem);
+      line-height: 1;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      color: #ffffff;
+      text-shadow: 0 10px 32px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      user-select: none;
     }
 
     /* Layer 1: Persistent Fixed Fullscreen ASCII Eye Background */
@@ -110,16 +183,15 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background-color: #050507;
     }
 
     #ascii-eye-canvas {
       display: block;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
     }
 
-    /* Layer 2: Subtle Translucent Readability Vignette Over Eye, Under Content */
+    /* Layer 2: Subtle Translucent Readability Vignette & Delicate Scanlines */
     #eye-readability-overlay {
       position: fixed;
       inset: 0;
@@ -128,12 +200,25 @@
       z-index: 1;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 48%, rgba(5, 5, 7, 0.06) 0%, rgba(5, 5, 7, 0.32) 60%, rgba(5, 5, 7, 0.68) 100%);
+        radial-gradient(circle at 50% 48%, rgba(5, 5, 7, 0.04) 0%, rgba(5, 5, 7, 0.30) 60%, rgba(5, 5, 7, 0.68) 100%);
+    }
+    #eye-readability-overlay::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(255, 255, 255, 0.014) 3px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      opacity: 0.7;
     }
 
     /* Localized Dark Readability Backing for Floating Hero Typography */
     .hero-readability-veil {
-      background: radial-gradient(ellipse at center, rgba(5, 5, 7, 0.52) 0%, rgba(5, 5, 7, 0.22) 56%, rgba(5, 5, 7, 0) 80%);
+      background: radial-gradient(ellipse at center, rgba(5, 5, 7, 0.56) 0%, rgba(5, 5, 7, 0.24) 54%, rgba(5, 5, 7, 0) 80%);
     }
 
     /* Minimalist Loader Overlay & Progress Animation */
@@ -214,6 +299,44 @@
       transform: translate3d(0, 0, 0);
     }
 
+    /* Hamburger 3-Line to Cross (×) Animation */
+    .hamburger-line {
+      display: block;
+      width: 18px;
+      height: 1.75px;
+      border-radius: 999px;
+      background-color: currentColor;
+      transform-origin: center;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background-color 0.25s ease;
+    }
+    #mobile-menu-btn.is-open .hamburger-line:nth-child(1) {
+      transform: translateY(6.25px) rotate(45deg);
+      background-color: #c084fc;
+    }
+    #mobile-menu-btn.is-open .hamburger-line:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    #mobile-menu-btn.is-open .hamburger-line:nth-child(3) {
+      transform: translateY(-6.25px) rotate(-45deg);
+      background-color: #c084fc;
+    }
+
+    /* Subtle Mobile Menu Reveal Animation */
+    #mobile-menu.is-opening {
+      animation: mobileMenuSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes mobileMenuSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     /* Smooth Multi-Page Route Transition */
     #page-router-view {
       opacity: 1;
@@ -278,11 +401,14 @@
         transform: none;
         transition: none;
       }
-      .loader-progress {
+      .loader-progress,
+      .aion-brand-enter {
         animation: none;
       }
       .aion-card,
       #site-header,
+      #aion-persistent-brand,
+      .aion-brand-inner,
       #page-router-view,
       #aion-loader,
       #aion-modal,
@@ -298,43 +424,58 @@
   <!-- =======================================================================
        MINIMALIST LOADING OVERLAY (AION WORDMARK)
        ======================================================================= -->
-  <div id="aion-loader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050507]">
+  <div id="aion-loader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#050507] px-6" aria-hidden="true">
     <div class="flex flex-col items-center gap-5">
       <div class="font-sans text-2xl font-semibold tracking-[0.42em] text-white sm:text-3xl">
         AION<span class="text-violet-500">.</span>
       </div>
-      <div class="h-[2px] w-36 overflow-hidden rounded-full bg-white/10">
+      <div class="h-[1px] w-40 overflow-hidden bg-white/10">
         <div class="loader-progress h-full w-full bg-gradient-to-r from-violet-600 via-violet-400 to-white"></div>
       </div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.34em] text-[#7c7c92]">INITIALIZING VISION</p>
+      <p class="font-mono text-[10px] uppercase tracking-[0.34em] text-[#7a7a8c]">INITIALIZING AION HUB</p>
     </div>
   </div>
 
   <!-- =======================================================================
-       LAYER 1: PERSISTENT FIXED FULLSCREEN INTERACTIVE ASCII EYE BACKGROUND
-       Mounted permanently outside #page-router-view so it never reloads.
+       LAYER 1: PERSISTENT FIXED FULLSCREEN ASCII EYE BACKGROUND
+       Mounted outside #page-router-view so it never reloads between pages.
        ======================================================================= -->
   <div id="ascii-eye-bg-layer" aria-hidden="true">
     <canvas id="ascii-eye-canvas"></canvas>
   </div>
 
   <!-- =======================================================================
-       LAYER 2: SUBTLE TRANSLUCENT READABILITY OVERLAY
+       LAYER 2: SUBTLE DARK TRANSLUCENT READABILITY OVERLAY & SCANLINES
        ======================================================================= -->
   <div id="eye-readability-overlay" aria-hidden="true"></div>
 
   <!-- =======================================================================
+       LAYER 5: SINGLE PERSISTENT SCROLL-TRANSFORMING AION LOGO
+       Starts large & centered on Home, morphs smoothly into the top-left
+       brand dock on scroll, and remains visible even when navbar auto-hides.
+       ======================================================================= -->
+  <a
+    id="aion-persistent-brand"
+    href="#/home"
+    data-route="home"
+    data-eye-label="AION HUB // ORIGIN"
+    aria-label="AION HUB Home"
+    class="rounded-xl focus-visible:outline-none"
+  >
+    <span id="aion-brand-inner" class="aion-brand-inner">
+      <span class="aion-morph-fallback">AION<span class="text-violet-500">.</span></span>
+    </span>
+  </a>
+
+  <!-- =======================================================================
        LAYER 4: AUTO-HIDE NAVIGATION BAR (TRANSLUCENT OVER THE WATCHING EYE)
        Hides smoothly on downward scroll, reappears on upward scroll & top.
+       The persistent top-left logo stays visible independently above it.
        ======================================================================= -->
   <header id="site-header" class="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.07] bg-[#050507]/60 backdrop-blur-md">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:h-20 sm:px-8">
-      <!-- Custom Aion Logo loaded from AION_LOGO_URL with "AION." fallback -->
-      <a href="#/home" data-route="home" data-eye-label="AION // ORIGIN" class="group flex items-center rounded-lg py-1 focus-visible:outline-none">
-        <span data-aion-logo="nav" class="inline-flex items-center">
-          <span class="font-sans text-base font-semibold tracking-[0.34em] text-white sm:text-lg">AION.</span>
-        </span>
-      </a>
+      <!-- Reserved Alignment Dock for the Single Persistent Morphing Logo -->
+      <div id="header-brand-dock" aria-hidden="true" class="h-10 w-28 shrink-0 sm:w-36"></div>
 
       <!-- Desktop Multi-Page Navigation Links -->
       <nav aria-label="Primary Navigation" class="hidden items-center gap-9 md:flex">
@@ -352,14 +493,11 @@
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-eye-label="MENU // TOGGLE"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 text-white transition-colors hover:border-violet-500/60 hover:text-violet-300 md:hidden"
+        class="inline-flex h-11 w-11 flex-col items-center justify-center gap-[4.5px] rounded-lg border border-white/10 text-white transition-colors hover:border-violet-500/60 hover:text-violet-300 md:hidden"
       >
-        <svg id="menu-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
-        </svg>
-        <svg id="menu-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
-        </svg>
+        <span class="hamburger-line" aria-hidden="true"></span>
+        <span class="hamburger-line" aria-hidden="true"></span>
+        <span class="hamburger-line" aria-hidden="true"></span>
       </button>
     </div>
 
@@ -479,12 +617,12 @@
           render in the navigation bar, footer, and optional homepage branding
           area with object-fit: contain and automatic "AION." fallback.
        ======================================================================= */
-    const AION_LOGO_URL = "PASTE_YOUR_LOGO_IMAGE_URL_HERE";
+    const AION_LOGO_URL = "https://cdn.phototourl.com/anon/2026-12-17-050cdd52-e4a3-4f04-83aa-01bcee06f20d.png";
 
     /**
-     * Populates all [data-aion-logo] containers using AION_LOGO_URL.
-     * Preserves original aspect ratio via CSS object-fit: contain and falls
-     * back cleanly to the text "AION." if empty, placeholder, or broken.
+     * Populates the single persistent morphing logo (#aion-brand-inner) and
+     * the footer brand slot using AION_LOGO_URL. Preserves aspect ratio via
+     * object-fit: contain and gracefully falls back to "AION." if unavailable.
      */
     function initLogoSystem() {
       const trimmedUrl = typeof AION_LOGO_URL === 'string' ? AION_LOGO_URL.trim() : '';
@@ -492,26 +630,46 @@
         Boolean(trimmedUrl) &&
         trimmedUrl !== 'PASTE_YOUR_LOGO_IMAGE_URL_HERE';
 
-      const logoSlots = document.querySelectorAll('[data-aion-logo]');
-      logoSlots.forEach((slot) => {
-        const variant = slot.getAttribute('data-aion-logo') || 'nav';
-
-        const renderFallback = () => {
-          if (variant === 'hero') {
-            slot.classList.add('hidden');
-            slot.classList.remove('flex');
-            slot.innerHTML = '';
-            return;
+      // 1. Single Persistent Morphing Brand (Hero Center <-> Top-Left Dock)
+      const morphInner = document.getElementById('aion-brand-inner');
+      if (morphInner) {
+        const renderMorphFallback = () => {
+          morphInner.innerHTML = `<span class="aion-morph-fallback">AION<span class="text-violet-500">.</span></span>`;
+          if (typeof LogoMorphController !== 'undefined') {
+            LogoMorphController.recalculate(true);
           }
-          const sizeClass =
-            variant === 'footer'
-              ? 'text-sm font-semibold tracking-[0.3em] text-white'
-              : 'text-base font-semibold tracking-[0.34em] text-white sm:text-lg';
-          slot.innerHTML = `<span class="font-sans ${sizeClass}">AION.</span>`;
         };
 
         if (!hasValidUrl) {
-          renderFallback();
+          renderMorphFallback();
+        } else {
+          const img = document.createElement('img');
+          img.src = trimmedUrl;
+          img.alt = 'AION Creative Union Logo';
+          img.decoding = 'async';
+          img.className = 'aion-morph-logo-img';
+
+          img.onerror = () => renderMorphFallback();
+          img.onload = () => {
+            if (typeof LogoMorphController !== 'undefined') {
+              LogoMorphController.recalculate(true);
+            }
+          };
+
+          morphInner.innerHTML = '';
+          morphInner.appendChild(img);
+        }
+      }
+
+      // 2. Footer Logo Slot
+      const footerSlots = document.querySelectorAll('[data-aion-logo="footer"]');
+      footerSlots.forEach((slot) => {
+        const renderFooterFallback = () => {
+          slot.innerHTML = `<span class="font-sans text-sm font-semibold tracking-[0.3em] text-white">AION.</span>`;
+        };
+
+        if (!hasValidUrl) {
+          renderFooterFallback();
           return;
         }
 
@@ -519,23 +677,227 @@
         img.src = trimmedUrl;
         img.alt = 'AION Creative Union Logo';
         img.decoding = 'async';
-        img.className = `aion-logo-img aion-logo-${variant}`;
-
-        img.onerror = () => {
-          renderFallback();
-        };
-
-        img.onload = () => {
-          if (variant === 'hero') {
-            slot.classList.remove('hidden');
-            slot.classList.add('flex');
-          }
-        };
+        img.className = 'aion-logo-img aion-logo-footer';
+        img.onerror = () => renderFooterFallback();
 
         slot.innerHTML = '';
         slot.appendChild(img);
       });
     }
+
+    /* =======================================================================
+       0B. CINEMATIC SCROLL-TRANSFORMING LOGO CONTROLLER
+           Animates ONE single logo element smoothly from centered Hero state
+           to compact top-left navigation dock via CSS transforms & rAF.
+       ======================================================================= */
+    const LogoMorphController = (() => {
+      let brandEl = null;
+      let innerEl = null;
+      let currentRoute = 'home';
+      let currentProgress = 0; // 0 = centered hero, 1 = docked top-left
+      let targetProgress = 0;
+      let rafId = null;
+      let isHeaderHidden = false;
+      let hasPlayedEntrance = false;
+
+      // Cached geometry to avoid layout thrashing during scroll frames
+      let metrics = {
+        baseW: 220,
+        baseH: 96,
+        startCX: window.innerWidth / 2,
+        startCY: window.innerHeight * 0.34,
+        dockCX: 72,
+        dockCY: 40,
+        endScale: 0.3,
+        transformDist: 320,
+      };
+
+      const prefersReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOutCubic = (t) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      function measureMetrics() {
+        if (!brandEl) return;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const isMobile = vw < 640;
+
+        // Un-transformed layout dimensions of the single logo element
+        const baseW = Math.max(40, brandEl.offsetWidth || 200);
+        const baseH = Math.max(24, brandEl.offsetHeight || 84);
+
+        // Compute top-left dock coordinates aligned with #site-header inner container
+        const headerInner = document.querySelector('#site-header > div');
+        let dockLeft = isMobile ? 20 : 32;
+        let headerH = isMobile ? 64 : 80;
+
+        if (headerInner) {
+          const rect = headerInner.getBoundingClientRect();
+          const padLeft = parseFloat(window.getComputedStyle(headerInner).paddingLeft) || dockLeft;
+          dockLeft = rect.left + padLeft;
+          headerH = headerInner.offsetHeight || headerH;
+        }
+
+        const targetNavH = isMobile ? 32 : 38;
+        const targetNavMaxW = isMobile ? 140 : 185;
+        const endScale = clamp(Math.min(targetNavH / baseH, targetNavMaxW / baseW), 0.14, 1);
+
+        const dockCX = dockLeft + (baseW * endScale) / 2;
+        const dockCY = headerH / 2;
+
+        // Compute Home hero center coordinates anchored to #hero-logo-stage
+        let startCX = vw / 2;
+        let startCY = vh * (isMobile ? 0.32 : 0.35);
+
+        const stageEl = document.getElementById('hero-logo-stage');
+        if (stageEl) {
+          const stageRect = stageEl.getBoundingClientRect();
+          const docTop = stageRect.top + (window.scrollY || window.pageYOffset || 0);
+          startCY = clamp(docTop + stageRect.height / 2, headerH + baseH * 0.45, vh * 0.48);
+        }
+
+        const transformDist = isMobile ? 250 : 330;
+
+        metrics = {
+          baseW,
+          baseH,
+          startCX,
+          startCY,
+          dockCX,
+          dockCY,
+          endScale,
+          transformDist,
+        };
+      }
+
+      function computeTargetProgress() {
+        if (currentRoute !== 'home') return 1;
+        const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+        return clamp(y / metrics.transformDist, 0, 1);
+      }
+
+      function applyTransform(p) {
+        if (!brandEl) return;
+
+        const eased = easeInOutCubic(clamp(p, 0, 1));
+        const cx = lerp(metrics.startCX, metrics.dockCX, eased);
+        const cy = lerp(metrics.startCY, metrics.dockCY, eased);
+        const scale = lerp(1, metrics.endScale, eased);
+
+        const tx = cx - metrics.baseW / 2;
+        const ty = cy - metrics.baseH / 2;
+
+        brandEl.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+        // Show subtle floating readability backing when docked & navbar is auto-hidden
+        const showFloatingDock = p > 0.88 && isHeaderHidden;
+        brandEl.classList.toggle('is-floating-dock', showFloatingDock);
+
+        // Gently shift cursor affordance when docked vs centered
+        brandEl.setAttribute('data-logo-docked', p > 0.85 ? 'true' : 'false');
+      }
+
+      function tick() {
+        rafId = null;
+        if (prefersReducedMotion()) {
+          currentProgress = targetProgress;
+          applyTransform(currentProgress);
+          return;
+        }
+
+        const diff = targetProgress - currentProgress;
+        if (Math.abs(diff) < 0.0008) {
+          currentProgress = targetProgress;
+          applyTransform(currentProgress);
+          return;
+        }
+
+        currentProgress += diff * 0.16;
+        applyTransform(currentProgress);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function scheduleFrame() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function setHeaderHidden(hidden) {
+        isHeaderHidden = Boolean(hidden);
+        applyTransform(currentProgress);
+      }
+
+      function setRoute(route, options = {}) {
+        const { immediate = false } = options;
+        currentRoute = route;
+        measureMetrics();
+
+        targetProgress = computeTargetProgress();
+
+        if (immediate || prefersReducedMotion() || route !== 'home') {
+          currentProgress = targetProgress;
+          applyTransform(currentProgress);
+        } else {
+          // Returning to Home at top smoothly restores the large centered logo
+          scheduleFrame();
+        }
+
+        if (route === 'home' && !hasPlayedEntrance && innerEl && !prefersReducedMotion()) {
+          hasPlayedEntrance = true;
+          innerEl.classList.add('aion-brand-enter');
+        }
+
+        if (brandEl) {
+          brandEl.classList.add('is-ready');
+        }
+      }
+
+      function recalculate(snapIfIdle = false) {
+        measureMetrics();
+        targetProgress = computeTargetProgress();
+        if (snapIfIdle || prefersReducedMotion()) {
+          currentProgress = targetProgress;
+          applyTransform(currentProgress);
+        } else {
+          scheduleFrame();
+        }
+      }
+
+      function init() {
+        brandEl = document.getElementById('aion-persistent-brand');
+        innerEl = document.getElementById('aion-brand-inner');
+        if (!brandEl) return;
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (currentRoute !== 'home') return;
+            targetProgress = computeTargetProgress();
+            if (prefersReducedMotion()) {
+              currentProgress = targetProgress;
+              applyTransform(currentProgress);
+            } else {
+              scheduleFrame();
+            }
+          },
+          { passive: true }
+        );
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => recalculate(true), 60);
+        });
+      }
+
+      return { init, setRoute, recalculate, setHeaderHidden };
+    })();
 
     /* =======================================================================
        1. CENTRALIZED EDITABLE DATA CONFIGURATION
@@ -556,55 +918,55 @@
           id: 'game-01',
           index: '01',
           title: 'Mugen Clash Shenanigans',
-          subtitle: '',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-mugen-clash-shenanigans',
+          subtitle: 'A Battle Without Limits.',
+          description: '[ Enter the arena in Mugen Clash Shenanigans, a 2D pixel-art anime fighting game where powerful warriors clash in explosive battles. Choose your favorite Hero, witness intense AI-versus-AI combat, or take control of your own fighter in Player vs AI mode. Challenge powerful Bosses, discover unique abilities, and experience spectacular battles across multiple game modes. Choose your fighter. Unleash your power. Dominate the arena. ]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-21db2772-9a4b-4880-a435-c38e12a1e1e2.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/Mugen-clash-shenanignss/',
         },
         {
           id: 'game-02',
           index: '02',
           title: 'THE PATH OF FAITH',
           subtitle: 'A Journey of Knowledge, Wisdom, and Faith.',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-the-path-of-faith',
+          description: '[ Enter the world of Ardhana, a land filled with challenges, mysteries, and valuable lessons. THE PATH OF FAITH is a pixel-art adventure RPG that takes players on a journey across different lands, where every destination holds a new challenge and every experience brings a deeper understanding of knowledge, wisdom, and faith. Through five unique chapters — **City of Knowledge, Village of Virtue, The Broken District, City of Harmony,** and **Legacy of Scholars** — players will explore the world of Ardhana, face various challenges, and uncover the meaning behind the mysterious Book of Wisdom. This is more than a journey across a fantasy world. It is a journey of learning, making choices, overcoming challenges, and discovering the values that shape who we become. Will you find the wisdom hidden within the journey? ]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-2f125110-f393-429e-aa11-a08d01b912ae.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/path-of-faith/',
         },
         {
           id: 'game-03',
           index: '03',
           title: 'LITTLE STREET CHEF',
-          subtitle: '',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-little-street-chef',
+          subtitle: 'A Cozy Japanese Street Food Cooking Experience',
+          description: '[ Step into the warm atmosphere of a traditional Japanese night market in LITTLE STREET CHEF, a 3D cooking simulation game where you run your very own Japanese street food stall. Prepare delicious dishes such as Takoyaki, Yakisoba, and Taiyaki through interactive first-person cooking mechanics. Serve customers, complete their orders, and experience the lively rhythm of a cozy evening market. Simple, relaxing, and full of flavor.]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-22754cf4-66ed-48b2-aa4a-403873aaca2d.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/little-street-chief/',
         },
         {
           id: 'game-04',
           index: '04',
           title: "PIRATE'S DOMINION",
-          subtitle: '',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-pirates-dominion',
+          subtitle: 'Rule the Seas. Conquer the Unknown.',
+          description: '[ PIRATES DOMINION is a 2D pixel-art pirate adventure game where you take command of your own ship and explore vast oceans in search of the legendary Treasure Island. Battle against dangerous pirate fleets, discover mysterious islands, navigate ocean currents, and upgrade your ship with powerful weapons, improved speed, stronger armor, and advanced laser systems. Your journey spans five challenging levels, featuring increasingly powerful enemies and epic boss battles against Thousand Sunny and Leviathan, a legendary sea monster with multiple deadly combat phases. But the adventure doesnt have to be faced alone! Although PIRATES DOMINION is an offline single-player game, you can share the experience with a friend using one device. One player takes control of the ship using the keyboard, while the other aims and fires the cannons using the mouse. Prepare your ship, gather your courage, and conquer the seas in search of legendary treasure!]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-8e667392-bfb7-441e-a854-b359dcb0de0b.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/pirate-s-dominion/',
         },
         {
           id: 'game-05',
           index: '05',
           title: 'THE LIGHT OF FAITH',
-          subtitle: '',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-the-light-of-faith',
+          subtitle: 'An Islamic Educational Pixel RPG',
+          description: '[ The Light of Faith is an educational pixel-art RPG adventure that brings Islamic knowledge and moral values into an interactive gaming experience. Journey through five chapters covering critical thinking, the foundations of faith, avoiding harmful behaviors, Islamic preaching, and the history of Indonesian Muslim scholars. Explore different environments, interact with NPCs, discover valuable lessons, and make decisions that reflect your characters values. Every choice matters. Your actions influence your Karma, shape your relationships, and determine which ending awaits you. With multiple possible endings, including a special True Ending, every decision becomes part of your journey. Learn through adventure. Make choices with purpose. Become a light for others. ]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-cb3d1890-de5b-419a-95c9-f0709f2a4369.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/Light-Of-Faith/',
         },
         {
           id: 'game-06',
           index: '06',
           title: 'THE PATH OF WISDOM',
           subtitle: 'A Journey of Knowledge, Faith, and Virtue.',
-          description: '[ Description placeholder — add official game summary in AION_DATA.games ]',
-          coverImage: '',
-          playUrl: '#placeholder-url-the-path-of-wisdom',
+          description: '[ **The Path of Wisdom** is a 3D educational adventure RPG that transforms Islamic learning into an immersive journey through the mysterious world of Aurelia. Explore five beautifully designed regions, complete quests, interact with characters, uncover hidden discoveries, and restore the ancient Chronicle of Aurelia. Each chapter introduces meaningful lessons from Islamic Education, ranging from critical thinking and tabayyun to trustworthiness, self-restraint, Islamic preaching, and the legacy of Indonesian Muslim scholars. Choose between **Student Mode** and **Teacher Mode**, each offering a different way to experience the adventure. As you progress, solve interactive challenges, collect knowledge, and restore the five fragments of the Chronicle. More than just an adventure, The Path of Wisdom is a journey about discovering knowledge, strengthening faith, practicing good character, and preserving the wisdom of those who came before us. Explore with curiosity. Learn with faith. Walk the path of wisdom. ]',
+          coverImage: 'https://cdn.phototourl.com/anon/2026-12-17-955f1f1e-5002-498f-919d-bd9edbb14695.png',
+          playUrl: 'https://aiontechnologyclub-code.github.io/Path-Of-Wisdom/',
         },
       ],
 
@@ -618,7 +980,7 @@
         {
           id: 'member-01',
           code: 'AION-01',
-          name: 'Fadly Agniya Saleh',
+          name: 'Fadly Agniya S.',
           position: 'Chairman',
           portraitImage: '',
           silhouetteType: 'human',
@@ -627,45 +989,69 @@
           id: 'member-02',
           code: 'AION-02',
           name: 'Nicolash Von Ataracxia',
-          position: 'Editor',
+          position: 'Chief of Staff (CoS)',
           portraitImage: '',
-          silhouetteType: 'human',
+          silhouetteType: 'Unknown',
         },
         {
           id: 'member-03',
           code: 'AION-03',
+          name: 'Nesya Von Ataracxia',
+          position: 'Executive Assistant (EA)',
+          portraitImage: '',
+          silhouetteType: 'Unknown',
+        },
+        {
+          id: 'member-04',
+          code: 'AION-04',
           name: 'Fathian Azka Sanjaya',
           position: 'Community Manager I',
           portraitImage: '',
           silhouetteType: 'human',
         },
         {
-          id: 'member-04',
-          code: 'AION-04',
+          id: 'member-05',
+          code: 'AION-05',
           name: 'Khairul Azzam Irawan',
           position: 'Community Manager II',
           portraitImage: '',
           silhouetteType: 'human',
         },
         {
-          id: 'member-05',
-          code: 'AION-05',
+          id: 'member-06',
+          code: 'AION-06',
+          name: 'Leandra Rizky Billion',
+          position: 'Marketing Artist I',
+          portraitImage: '',
+          silhouetteType: 'human',
+        },
+        {
+          id: 'member-07',
+          code: 'AION-07',
+          name: 'Raffasya Athaya Chaniago Mairuhu',
+          position: 'Marketing Artist II',
+          portraitImage: '',
+          silhouetteType: 'human',
+        },
+        {
+          id: 'member-08',
+          code: 'AION-08',
           name: 'ChatGPT',
           position: 'AI Prompt Engineer',
           portraitImage: '',
           silhouetteType: 'ai',
         },
         {
-          id: 'member-06',
-          code: 'AION-06',
+          id: 'member-09',
+          code: 'AION-09',
           name: 'Gemini',
           position: 'AI Lead Developer',
           portraitImage: '',
           silhouetteType: 'ai',
         },
         {
-          id: 'member-07',
-          code: 'AION-07',
+          id: 'member-10',
+          code: 'AION-10',
           name: 'All Of Us',
           position: 'Game Director',
           portraitImage: '',
@@ -710,13 +1096,13 @@
           actionLabel: 'OPEN CHANNELS',
           channels: [
             {
-              label: 'Official Email (Placeholder)',
-              value: 'contact@aioncreativeunion.placeholder',
+              label: 'Official Email',
+              value: 'aiontechnologyclub@gmail.com',
               copyable: true,
             },
             {
-              label: 'Community Desk (Placeholder)',
-              value: 'community@aioncreativeunion.placeholder',
+              label: 'Executive Assistant (EA)',
+              value: 'nesyavonataracxia@gmail.com',
               copyable: true,
             },
             {
@@ -746,7 +1132,7 @@
               detail: 'Co-host events, showcase AION titles, or build collaborative community initiatives.',
             },
           ],
-          proposalEmail: 'collab@aioncreativeunion.placeholder',
+          proposalEmail: 'aiontechnologyclub@gmail.com',
         },
         {
           id: 'social',
@@ -757,15 +1143,15 @@
           socials: [
             {
               platform: 'Instagram',
-              handle: '@aioncreativeunion',
-              url: '#placeholder-instagram-url',
+              handle: '@aiont_ech',
+              url: 'https://www.instagram.com/aiont_ech?avpt=YmU5NTZrOGQ0ZHkz',
               featured: true,
               note: 'Primary visual chronicle, dev logs, announcements, and releases.',
             },
             {
               platform: 'YouTube',
-              handle: 'AION Creative Union',
-              url: '#placeholder-youtube-url',
+              handle: 'Aion Technology Club',
+              url: 'https://www.youtube.com/@AionTechnologyClub',
               featured: false,
               note: 'Trailers, showcases, and behind-the-scenes reels.',
             },
@@ -782,10 +1168,11 @@
     };
 
     /* =======================================================================
-       2. PERSISTENT FULLSCREEN INTERACTIVE ASCII EYE ENGINE (100vw x 100vh)
-          Continuously rendered fixed-position canvas with smooth delayed
-          cursor tracking, click focus shift, hover awareness, natural
-          blinking, and mobile touch tracking across every section.
+       2. NEXT-GENERATION PERSISTENT FULLSCREEN INTERACTIVE ASCII EYE ENGINE
+          Sculpted anatomical eyelids & lash fringe, 3D curved sclera shading,
+          radial iris stroma fibers with electric-purple highlights, dense
+          pupil, spring-physics cursor tracking, organic blinking, subtle
+          character shimmer, and page-transition micro-reactions.
        ======================================================================= */
     class AionAsciiEye {
       constructor(canvasEl, statusEl, coordsEl, dotEl) {
@@ -797,21 +1184,25 @@
 
         this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Current & target normalized gaze coordinates (clamped inside elliptical eye socket)
+        // Spring-physics gaze state (position + velocity for natural accel/decel)
         this.gazeX = 0;
         this.gazeY = 0;
+        this.velX = 0;
+        this.velY = 0;
         this.targetX = 0;
         this.targetY = 0;
 
-        // Ambient cursor position in viewport coordinates
+        // Ambient pointer position in viewport coordinates
         this.pointerX = window.innerWidth / 2;
         this.pointerY = window.innerHeight / 2;
         this.hasPointer = false;
+        this.lastPointerMoveTime = performance.now();
 
-        // Click reaction state
-        this.clickOverrideUntil = 0;
-        this.clickTargetX = 0;
-        this.clickTargetY = 0;
+        // Click & navigation micro-reaction override
+        this.overrideUntil = 0;
+        this.overrideTargetX = 0;
+        this.overrideTargetY = 0;
+        this.navPulse = 0;
 
         // Hover awareness state
         this.hoverElement = null;
@@ -821,13 +1212,18 @@
         this.pupilScale = 1;
         this.targetPupilScale = 1;
 
-        // Natural blinking state
+        // Natural blinking state (asymmetric organic closure & lift)
         this.blinkAmount = 0;
         this.isBlinking = false;
         this.blinkStartTime = 0;
-        this.blinkDuration = 215;
+        this.blinkDuration = 225;
         this.pendingDoubleBlink = false;
-        this.nextBlinkTime = performance.now() + this.randomBetween(2600, 5400);
+        this.nextBlinkTime = performance.now() + this.randomBetween(2600, 5600);
+
+        // Subtle micro-saccade drift for living presence
+        this.saccadeX = 0;
+        this.saccadeY = 0;
+        this.nextSaccadeTime = performance.now() + this.randomBetween(1400, 3200);
 
         // Fullscreen viewport & ASCII grid metrics
         this.width = window.innerWidth;
@@ -835,8 +1231,8 @@
         this.cols = 0;
         this.rows = 0;
         this.fontSize = 13;
-        this.cellW = 9;
-        this.cellH = 15;
+        this.cellW = 8.4;
+        this.cellH = 14.5;
 
         this.isRunning = false;
         this.lastFrameTime = performance.now();
@@ -846,15 +1242,19 @@
       }
 
       /**
-       * Re-syncs optional page-level telemetry elements after route switches
-       * without ever touching or resetting the fullscreen ASCII Eye canvas.
+       * Re-syncs optional telemetry readouts and triggers a subtle ocular
+       * micro-reaction during page transitions without resetting the canvas.
        */
-      syncTelemetryElements(routeName = '') {
+      syncTelemetryElements(routeName = '', triggerGlance = false) {
         this.statusEl = document.getElementById('eye-status-text');
         this.coordsEl = document.getElementById('eye-coords-readout');
         this.dotEl = document.getElementById('eye-status-dot');
         this.hoverElement = null;
         this.targetPupilScale = 1.0;
+
+        if (triggerGlance && !this.prefersReducedMotion) {
+          this.triggerNavigationPulse(routeName);
+        }
 
         if (routeName && this.statusEl) {
           this.setStatus(`PAGE // ${routeName.toUpperCase()}`, true);
@@ -862,8 +1262,26 @@
             if (!this.hoverElement) {
               this.setStatus(this.hasPointer ? 'OPTICAL TRACKING // ACTIVE' : 'OPTICAL TRACKING // STANDBY', false);
             }
-          }, 900);
+          }, 950);
         }
+      }
+
+      /**
+       * Subtle directional glance & iris luminance pulse on route navigation.
+       */
+      triggerNavigationPulse(routeName) {
+        const glanceMap = {
+          home: { x: 0.0, y: -0.05 },
+          games: { x: -0.14, y: 0.03 },
+          collective: { x: 0.14, y: 0.02 },
+          connect: { x: 0.04, y: 0.08 },
+        };
+        const dir = glanceMap[routeName] || { x: 0, y: 0 };
+        this.overrideTargetX = dir.x;
+        this.overrideTargetY = dir.y;
+        this.overrideUntil = performance.now() + 420;
+        this.navPulse = 1.0;
+        this.targetPupilScale = 1.08;
       }
 
       randomBetween(min, max) {
@@ -875,8 +1293,8 @@
       }
 
       /**
-       * Adapts the fixed fullscreen 100vw x 100vh canvas & ASCII grid density
-       * cleanly for desktop, laptop, tablet, and mobile dimensions.
+       * Adapts fixed fullscreen 100vw x 100vh canvas & high-detail ASCII grid
+       * density for desktop, laptop, tablet, and mobile screens.
        */
       resize() {
         try {
@@ -890,13 +1308,13 @@
           this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
           if (this.width < 480) {
-            this.fontSize = 10;
+            this.fontSize = 9.5;
           } else if (this.width < 768) {
-            this.fontSize = 12;
+            this.fontSize = 11.2;
           } else if (this.width < 1280) {
-            this.fontSize = 13.5;
+            this.fontSize = 12.6;
           } else {
-            this.fontSize = 15;
+            this.fontSize = 13.8;
           }
 
           this.ctx.font = `500 ${this.fontSize}px "JetBrains Mono", monospace`;
@@ -904,8 +1322,8 @@
           this.ctx.textBaseline = 'middle';
 
           const measured = this.ctx.measureText('M').width;
-          this.cellW = Math.max(6.4, measured * 1.12);
-          this.cellH = this.fontSize * 1.24;
+          this.cellW = Math.max(5.8, measured * 1.06);
+          this.cellH = this.fontSize * 1.18;
 
           this.cols = Math.floor(this.width / this.cellW);
           this.rows = Math.floor(this.height / this.cellH);
@@ -915,8 +1333,8 @@
       }
 
       /**
-       * Maps a viewport (clientX, clientY) point into natural clamped gaze offsets
-       * relative to the center of the fullscreen eye.
+       * Maps a viewport (clientX, clientY) point into natural elliptically
+       * clamped gaze offsets so the iris & pupil stay within the eye aperture.
        */
       computeGazeFromViewport(clientX, clientY) {
         const centerX = this.width / 2;
@@ -925,14 +1343,11 @@
         const dx = clientX - centerX;
         const dy = clientY - centerY;
 
-        const refRadiusX = Math.max(this.width * 0.44, 220);
-        const refRadiusY = Math.max(this.height * 0.44, 220);
+        const refRadiusX = Math.max(this.width * 0.42, 220);
+        const refRadiusY = Math.max(this.height * 0.42, 220);
 
-        let nx = Math.tanh((dx / refRadiusX) * 1.38);
-        let ny = Math.tanh((dy / refRadiusY) * 1.38);
-
-        const maxX = 0.40;
-        const maxY = 0.19;
+        let nx = Math.tanh((dx / refRadiusX) * 1.42);
+        let ny = Math.tanh((dy / refRadiusY) * 1.42);
 
         const magSq = nx * nx + ny * ny;
         if (magSq > 1) {
@@ -940,6 +1355,10 @@
           nx /= mag;
           ny /= mag;
         }
+
+        // Elliptical containment keeping iris comfortably inside upper/lower lids
+        const maxX = 0.36;
+        const maxY = 0.165;
 
         return {
           x: nx * maxX,
@@ -951,8 +1370,8 @@
         if (this.isBlinking) return;
         this.isBlinking = true;
         this.blinkStartTime = performance.now();
-        this.blinkDuration = this.randomBetween(190, 250);
-        this.pendingDoubleBlink = allowDouble && Math.random() < 0.22;
+        this.blinkDuration = this.randomBetween(195, 255);
+        this.pendingDoubleBlink = allowDouble && Math.random() < 0.24;
       }
 
       setStatus(text, highlight = false) {
@@ -973,6 +1392,7 @@
             this.pointerX = e.clientX;
             this.pointerY = e.clientY;
             this.hasPointer = true;
+            this.lastPointerMoveTime = performance.now();
           },
           { passive: true }
         );
@@ -989,10 +1409,10 @@
           'pointerdown',
           (e) => {
             const gaze = this.computeGazeFromViewport(e.clientX, e.clientY);
-            this.clickTargetX = gaze.x;
-            this.clickTargetY = gaze.y;
-            this.clickOverrideUntil = performance.now() + 700;
-            this.targetPupilScale = 0.84;
+            this.overrideTargetX = gaze.x;
+            this.overrideTargetY = gaze.y;
+            this.overrideUntil = performance.now() + 680;
+            this.targetPupilScale = 0.82;
 
             const distFromCenter = Math.hypot(e.clientX - this.width / 2, e.clientY - this.height / 2);
             const triggerRadius = Math.min(this.width, this.height) * 0.16;
@@ -1017,10 +1437,11 @@
             this.pointerX = touch.clientX;
             this.pointerY = touch.clientY;
             this.hasPointer = true;
+            this.lastPointerMoveTime = performance.now();
             const gaze = this.computeGazeFromViewport(touch.clientX, touch.clientY);
-            this.clickTargetX = gaze.x;
-            this.clickTargetY = gaze.y;
-            this.clickOverrideUntil = performance.now() + 750;
+            this.overrideTargetX = gaze.x;
+            this.overrideTargetY = gaze.y;
+            this.overrideUntil = performance.now() + 720;
             this.setStatus('TOUCH TRACKING // LOCKED', true);
           },
           { passive: true }
@@ -1034,6 +1455,7 @@
             this.pointerX = touch.clientX;
             this.pointerY = touch.clientY;
             this.hasPointer = true;
+            this.lastPointerMoveTime = performance.now();
           },
           { passive: true }
         );
@@ -1068,13 +1490,23 @@
       }
 
       update(now, dt) {
-        const smoothFactor = this.prefersReducedMotion ? 0.12 : Math.min(1, dt * 0.0082);
+        const dtSec = Math.min(0.05, Math.max(0.004, dt * 0.001));
 
-        if (now < this.clickOverrideUntil) {
-          this.targetX = this.clickTargetX;
-          this.targetY = this.clickTargetY;
+        // Subtle living micro-saccades when pointer rests briefly
+        if (!this.prefersReducedMotion && now >= this.nextSaccadeTime) {
+          this.nextSaccadeTime = now + this.randomBetween(1300, 3400);
+          const isIdle = now - this.lastPointerMoveTime > 900;
+          const amp = isIdle ? 0.018 : 0.006;
+          this.saccadeX = this.randomBetween(-amp, amp);
+          this.saccadeY = this.randomBetween(-amp * 0.6, amp * 0.6);
+        }
+
+        // Determine target gaze vector
+        if (now < this.overrideUntil) {
+          this.targetX = this.overrideTargetX;
+          this.targetY = this.overrideTargetY;
         } else {
-          if (this.targetPupilScale < 1 && !this.hoverElement) {
+          if (this.targetPupilScale !== 1.0 && !this.hoverElement) {
             this.targetPupilScale = 1.0;
             this.setStatus(this.hasPointer ? 'OPTICAL TRACKING // ACTIVE' : 'OPTICAL TRACKING // STANDBY', false);
           }
@@ -1084,31 +1516,54 @@
             const hx = hRect.left + hRect.width / 2;
             const hy = hRect.top + hRect.height / 2;
             const gaze = this.computeGazeFromViewport(hx, hy);
-            this.targetX = gaze.x;
-            this.targetY = gaze.y;
+            this.targetX = gaze.x + this.saccadeX * 0.4;
+            this.targetY = gaze.y + this.saccadeY * 0.4;
           } else if (this.hasPointer) {
             const gaze = this.computeGazeFromViewport(this.pointerX, this.pointerY);
-            this.targetX = gaze.x;
-            this.targetY = gaze.y;
+            this.targetX = gaze.x + this.saccadeX;
+            this.targetY = gaze.y + this.saccadeY;
+          } else if (this.prefersReducedMotion) {
+            this.targetX = 0;
+            this.targetY = 0;
           } else {
-            if (this.prefersReducedMotion) {
-              this.targetX = 0;
-              this.targetY = 0;
-            } else {
-              this.targetX = Math.sin(now * 0.00052) * 0.11 + Math.sin(now * 0.00125) * 0.028;
-              this.targetY = Math.cos(now * 0.0004) * 0.042;
-            }
+            this.targetX = Math.sin(now * 0.00046) * 0.105 + Math.sin(now * 0.00115) * 0.024 + this.saccadeX;
+            this.targetY = Math.cos(now * 0.00037) * 0.038 + this.saccadeY;
           }
         }
 
-        const activeSmooth = now < this.clickOverrideUntil ? Math.min(1, dt * 0.017) : smoothFactor;
-        this.gazeX = this.lerp(this.gazeX, this.targetX, activeSmooth);
-        this.gazeY = this.lerp(this.gazeY, this.targetY, activeSmooth);
+        // Critically-damped spring physics for natural acceleration & deceleration
+        if (this.prefersReducedMotion) {
+          this.gazeX = this.lerp(this.gazeX, this.targetX, 0.14);
+          this.gazeY = this.lerp(this.gazeY, this.targetY, 0.14);
+        } else {
+          const isSnapping = now < this.overrideUntil;
+          const stiffness = isSnapping ? 135 : 78;
+          const damping = isSnapping ? 21 : 15.5;
 
-        const targetHover = this.hoverElement || now < this.clickOverrideUntil ? 1 : 0;
+          const ax = (this.targetX - this.gazeX) * stiffness - this.velX * damping;
+          const ay = (this.targetY - this.gazeY) * stiffness - this.velY * damping;
+
+          this.velX += ax * dtSec;
+          this.velY += ay * dtSec;
+          this.gazeX += this.velX * dtSec;
+          this.gazeY += this.velY * dtSec;
+        }
+
+        // Strict elliptical safety clamp so iris never clips outside bounds
+        const normX = this.gazeX / 0.37;
+        const normY = this.gazeY / 0.175;
+        const normMag = Math.hypot(normX, normY);
+        if (normMag > 1) {
+          this.gazeX /= normMag;
+          this.gazeY /= normMag;
+        }
+
+        const targetHover = this.hoverElement || now < this.overrideUntil ? 1 : 0;
         this.hoverIntensity = this.lerp(this.hoverIntensity, targetHover, Math.min(1, dt * 0.0075));
         this.pupilScale = this.lerp(this.pupilScale, this.targetPupilScale, Math.min(1, dt * 0.009));
+        this.navPulse = Math.max(0, this.navPulse - dtSec * 1.45);
 
+        // Organic asymmetric blink animation
         if (!this.prefersReducedMotion) {
           if (!this.isBlinking && now >= this.nextBlinkTime) {
             this.triggerBlink(true);
@@ -1122,16 +1577,19 @@
               this.isBlinking = false;
               if (this.pendingDoubleBlink) {
                 this.pendingDoubleBlink = false;
-                this.nextBlinkTime = now + this.randomBetween(135, 220);
+                this.nextBlinkTime = now + this.randomBetween(130, 210);
               } else {
-                this.nextBlinkTime = now + this.randomBetween(2800, 6500);
+                this.nextBlinkTime = now + this.randomBetween(2900, 6800);
               }
             } else {
-              if (progress < 0.4) {
-                const t = progress / 0.4;
+              // Fast natural close (0 -> 0.33), brief shut hold (0.33 -> 0.42), smooth open (0.42 -> 1.0)
+              if (progress < 0.33) {
+                const t = progress / 0.33;
                 this.blinkAmount = t * t * (3 - 2 * t);
+              } else if (progress < 0.42) {
+                this.blinkAmount = 1;
               } else {
-                const t = (progress - 0.4) / 0.6;
+                const t = (progress - 0.42) / 0.58;
                 this.blinkAmount = 1 - t * t * (3 - 2 * t);
               }
             }
@@ -1141,8 +1599,8 @@
         }
 
         if (this.coordsEl) {
-          const vx = (this.gazeX / 0.40).toFixed(2);
-          const vy = (this.gazeY / 0.19).toFixed(2);
+          const vx = (this.gazeX / 0.36).toFixed(2);
+          const vy = (this.gazeY / 0.165).toFixed(2);
           this.coordsEl.textContent = `VECTOR ${vx >= 0 ? '+' : ''}${vx}, ${vy >= 0 ? '+' : ''}${vy}`;
         }
       }
@@ -1159,32 +1617,40 @@
         const offsetX = (this.width - cols * cellW) / 2 + cellW / 2;
         const offsetY = (this.height - rows * cellH) / 2 + cellH / 2;
 
-        // Massive eye footprint occupying most of the screen across portrait & landscape viewports
-        const eyeHalfW = Math.min(this.width * 0.465, this.height * 0.96);
+        // Monumental yet proportioned eye footprint adapting smoothly to screen aspect
+        const eyeHalfW = Math.min(this.width * 0.47, this.height * 0.94);
         const cx = this.width / 2;
         const cy = this.height / 2;
 
-        const lidArchH = 0.455;
-        const irisR = 0.348;
-        const pupilR = 0.146 * this.pupilScale;
+        const lidArchH = 0.452;
+        const irisR = 0.342;
+        const pupilR = 0.142 * this.pupilScale;
 
         const ix = this.gazeX;
         const iy = this.gazeY;
-        const px = this.gazeX * 1.11;
-        const py = this.gazeY * 1.11;
 
-        const glint1X = ix - 0.105;
-        const glint1Y = iy - 0.095;
-        const glint2X = ix + 0.086;
-        const glint2Y = iy + 0.082;
+        // 3D spherical parallax: pupil shifts slightly deeper along gaze vector
+        const px = this.gazeX * 1.095;
+        const py = this.gazeY * 1.095;
+
+        // Subtle corneal foreshortening when gazing near corners
+        const foreshortenX = 1 + Math.abs(this.gazeX) * 0.24;
+        const foreshortenY = 1 + Math.abs(this.gazeY) * 0.22;
+
+        // Dual corneal specular catchlights
+        const glint1X = ix - 0.102;
+        const glint1Y = iy - 0.092;
+        const glint2X = ix + 0.088;
+        const glint2Y = iy + 0.078;
 
         const timeSec = this.prefersReducedMotion ? 0 : now * 0.001;
         const blink = this.blinkAmount;
-        const hoverBoost = this.hoverIntensity;
+        const energyBoost = Math.min(1, this.hoverIntensity + this.navPulse * 0.85);
 
-        const scleraChars = ' .,:;-~=+*';
-        const irisChars = ':~=+*#%@';
-        const pupilChars = '#@%MW';
+        // Curated typographic luminance palettes
+        const scleraChars = ' .,:;-~=+*o#';
+        const irisChars = '.:~=+*#%@';
+        const pupilChars = '@#%MW';
 
         let lastFill = '';
         const drawChar = (ch, xPx, yPx, color) => {
@@ -1204,83 +1670,113 @@
             const x = (pxPx - cx) / eyeHalfW;
             const absX = Math.abs(x);
 
-            // A. GIANT EYE STRUCTURE
-            if (absX <= 1.04 && y >= -0.66 && y <= 0.62) {
+            // Deterministic per-cell phase for delicate character shimmer
+            const cellHash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+            const cellFrac = cellHash - Math.floor(cellHash);
+
+            // ===============================================================
+            // A. SCULPTED ANATOMICAL EYE STRUCTURE
+            // ===============================================================
+            if (absX <= 1.06 && y >= -0.72 && y <= 0.66) {
               const clampedX = Math.min(absX, 0.9999);
               const baseCurve = Math.max(0, 1 - clampedX * clampedX);
 
-              const upperOpen = -lidArchH * Math.pow(baseCurve, 0.76);
-              const lowerOpen = lidArchH * 0.87 * Math.pow(baseCurve, 0.84);
-              const closeSeam = 0.045 * Math.pow(baseCurve, 0.85);
+              // Asymmetric anatomical eyelid curves (slightly steeper nasal arch)
+              const archTilt = 1 - x * 0.06;
+              const upperOpen = -lidArchH * archTilt * Math.pow(baseCurve, 0.74);
+              const lowerOpen = lidArchH * 0.85 * Math.pow(baseCurve, 0.86);
+              const closeSeam = 0.042 * Math.pow(baseCurve, 0.84);
 
               const upperY = upperOpen + (closeSeam - upperOpen) * blink;
-              const lowerY = lowerOpen + (closeSeam - lowerOpen) * (blink * 0.68);
+              const lowerY = lowerOpen + (closeSeam - lowerOpen) * (blink * 0.62);
 
-              const creaseY = upperOpen - 0.098 * Math.pow(baseCurve, 0.62) + blink * 0.075;
-              const distCrease = Math.abs(y - creaseY);
+              const creaseY = upperOpen - 0.105 * Math.pow(baseCurve, 0.6) + blink * 0.088;
+              const lowerFoldY = lowerOpen + 0.088 * Math.pow(baseCurve, 0.72);
 
-              // Inside Open Eye Aperture
-              if (absX < 0.985 && y > upperY + 0.012 && y < lowerY - 0.012) {
-                const dxIris = x - ix;
-                const dyIris = y - iy;
+              // -------------------------------------------------------------
+              // 1. INSIDE THE OPEN EYE APERTURE (SCLERA, IRIS, PUPIL)
+              // -------------------------------------------------------------
+              if (absX < 0.975 && y > upperY + 0.011 && y < lowerY - 0.011) {
+                const dxIris = (x - ix) * foreshortenX;
+                const dyIris = (y - iy) * foreshortenY;
                 const dIris = Math.sqrt(dxIris * dxIris + dyIris * dyIris);
 
-                const dxPupil = x - px;
-                const dyPupil = y - py;
+                const dxPupil = (x - px) * foreshortenX;
+                const dyPupil = (y - py) * foreshortenY;
                 const dPupil = Math.sqrt(dxPupil * dxPupil + dyPupil * dyPupil);
 
-                const lidShadow = Math.min(1, Math.max(0.28, (y - upperY) / 0.145));
+                // Realistic upper eyelid cast shadow & subtle lower lid bounce
+                const upperShadow = Math.min(1, Math.max(0.22, (y - upperY) / 0.155));
+                const lowerRimShade = Math.min(1, Math.max(0.58, (lowerY - y) / 0.08));
+                const lidShadow = upperShadow * lowerRimShade;
 
-                // 1. Specular Catchlights
+                // 1a. Primary & Secondary Corneal Catchlights
                 const dGlint1 = Math.hypot(x - glint1X, y - glint1Y);
                 const dGlint2 = Math.hypot(x - glint2X, y - glint2Y);
 
-                if (dGlint1 < 0.048 && dIris < irisR * 0.95) {
-                  drawChar(dGlint1 < 0.025 ? '@' : '*', pxPx, pyPx, '#ffffff');
+                if (dGlint1 < 0.046 && dIris < irisR * 0.96) {
+                  drawChar(dGlint1 < 0.023 ? '@' : '*', pxPx, pyPx, '#ffffff');
                   continue;
                 }
-                if (dGlint2 < 0.026 && dIris < irisR * 0.95) {
-                  drawChar('+', pxPx, pyPx, '#f3e8ff');
+                if (dGlint2 < 0.024 && dIris < irisR * 0.96) {
+                  drawChar('+', pxPx, pyPx, '#f5d0fe');
                   continue;
                 }
 
-                // 2. Dense Dark Pupil
+                // 1b. Dense Velvet-Dark Pupil
                 if (dPupil < pupilR) {
                   const pNorm = dPupil / pupilR;
-                  if (pNorm > 0.86) {
-                    drawChar(':', pxPx, pyPx, hoverBoost > 0.3 ? '#7c3aed' : '#4c1d95');
+                  if (pNorm > 0.84) {
+                    // Subtle electric-violet pupillary ruff
+                    drawChar(':', pxPx, pyPx, energyBoost > 0.35 ? '#9333ea' : '#581c87');
                   } else {
-                    const pIdx = ((c * 3 + r * 5) & 3);
-                    drawChar(pupilChars[pIdx], pxPx, pyPx, pNorm < 0.5 ? '#150d26' : '#241442');
+                    const pIdx = (c * 3 + r * 5) % pupilChars.length;
+                    const pColor = pNorm < 0.45 ? '#0e081a' : '#1b1033';
+                    drawChar(pupilChars[pIdx], pxPx, pyPx, pColor);
                   }
                   continue;
                 }
 
-                // 3. Detailed Radial Iris with Electric Purple Highlights
+                // 1c. Detailed Radial Iris Stroma with Electric-Purple Refraction
                 if (dIris < irisR) {
                   const radialT = (dIris - pupilR) / Math.max(0.001, irisR - pupilR);
                   const angle = Math.atan2(dyIris, dxIris);
 
-                  const spokeA = Math.sin(angle * 20 + Math.sin(angle * 5 + timeSec * 0.55) * 1.05);
-                  const spokeB = Math.cos(angle * 11 - radialT * 4.5);
-                  const fiber = 0.5 + 0.32 * spokeA + 0.18 * spokeB;
+                  // Multi-frequency radial stroma fibers & delicate organic crypts
+                  const spokePrimary = Math.sin(angle * 24 + Math.sin(angle * 6 + timeSec * 0.42) * 0.95);
+                  const spokeFine = Math.cos(angle * 38 - radialT * 5.2 + timeSec * 0.25);
+                  const cryptWave = Math.sin(angle * 11 + radialT * 6.5);
+                  const fiber = 0.5 + 0.28 * spokePrimary + 0.14 * spokeFine + 0.08 * cryptWave;
 
-                  if (radialT > 0.85) {
-                    drawChar(fiber > 0.55 ? '#' : '%', pxPx, pyPx, hoverBoost > 0.35 ? '#8b5cf6' : '#5b21b6');
+                  // Crisp dark-violet outer limbal ring framing the iris
+                  if (radialT > 0.87) {
+                    const limbalChar = radialT > 0.94 ? '@' : fiber > 0.5 ? '#' : '%';
+                    drawChar(limbalChar, pxPx, pyPx, energyBoost > 0.35 ? '#7c3aed' : '#4c1d95');
                     continue;
                   }
 
-                  const collarette = Math.exp(-Math.pow((radialT - 0.24) / 0.14, 2));
-                  const intensity = Math.min(1, Math.max(0, (fiber * 0.68 + collarette * 0.45 + hoverBoost * 0.15) * lidShadow));
+                  // Inner collarette ring + directional corneal refraction glow (lower-right opposite glint)
+                  const collarette = Math.exp(-Math.pow((radialT - 0.23) / 0.11, 2));
+                  const refractionArc = Math.max(0, Math.cos(angle - 0.82)) * Math.exp(-Math.pow((radialT - 0.62) / 0.24, 2));
+                  const shimmer =
+                    !this.prefersReducedMotion && cellFrac > 0.86
+                      ? Math.sin(timeSec * 3.1 + cellFrac * 18) * 0.11
+                      : 0;
 
+                  const intensity = Math.min(
+                    1,
+                    Math.max(0, (fiber * 0.58 + collarette * 0.42 + refractionArc * 0.34 + energyBoost * 0.16 + shimmer) * lidShadow)
+                  );
+
+                  // Radial directional ASCII glyph selection
                   let ch;
-                  if (intensity > 0.82) {
-                    ch = '*';
-                  } else if (intensity > 0.68) {
+                  if (intensity > 0.84) {
+                    ch = cellFrac > 0.5 ? '*' : '+';
+                  } else if (intensity > 0.64) {
                     const absCos = Math.abs(Math.cos(angle));
                     const absSin = Math.abs(Math.sin(angle));
-                    if (absCos > 0.85) ch = '-';
-                    else if (absSin > 0.85) ch = '|';
+                    if (absCos > 0.86) ch = '-';
+                    else if (absSin > 0.86) ch = '|';
                     else ch = Math.sin(angle * 2) > 0 ? '\\' : '/';
                   } else {
                     const idx = Math.floor(intensity * (irisChars.length - 1));
@@ -1288,88 +1784,119 @@
                   }
 
                   let color;
-                  if (intensity > 0.82) {
-                    color = hoverBoost > 0.4 ? '#fae8ff' : '#f3e8ff';
-                  } else if (intensity > 0.60) {
-                    color = hoverBoost > 0.4 ? '#d8b4fe' : '#c084fc';
-                  } else if (intensity > 0.38) {
-                    color = '#9333ea';
+                  if (intensity > 0.84) {
+                    color = energyBoost > 0.4 ? '#fdf4ff' : '#f3e8ff';
+                  } else if (intensity > 0.66) {
+                    color = energyBoost > 0.4 ? '#e9d5ff' : '#d8b4fe';
+                  } else if (intensity > 0.48) {
+                    color = '#a855f7';
+                  } else if (intensity > 0.30) {
+                    color = '#7c3aed';
                   } else {
-                    color = '#6d28d9';
+                    color = '#5b21b6';
                   }
 
                   drawChar(ch, pxPx, pyPx, color);
                   continue;
                 }
 
-                // 4. Shaded White & Gray Sclera
-                const cornerShade = Math.pow(Math.max(0, 1 - absX * 0.88), 0.55);
-                const irisAmbient = Math.min(1, Math.max(0.55, (dIris - irisR) / 0.12 + 0.55));
-                const lum = Math.min(1, Math.max(0.08, cornerShade * lidShadow * irisAmbient));
+                // 1d. 3D Curved Grayscale-White Sclera with Corner Occlusion
+                const sphereCurve = Math.sqrt(Math.max(0.04, 1 - Math.min(0.95, x * x * 0.78 + y * y * 1.4)));
+                const cornerShade = Math.pow(Math.max(0, 1 - absX * 0.86), 0.52);
+                const irisAO = Math.min(1, Math.max(0.56, (dIris - irisR) / 0.11 + 0.56));
+                const lum = Math.min(1, Math.max(0.06, sphereCurve * cornerShade * lidShadow * irisAO));
+
+                // Subtle medial caruncle texture at inner/outer tips
+                if (absX > 0.86) {
+                  drawChar(absX > 0.92 ? ':' : ';', pxPx, pyPx, 'rgba(139, 92, 246, 0.36)');
+                  continue;
+                }
 
                 const sIdx = Math.floor(lum * (scleraChars.length - 1));
                 const ch = scleraChars[Math.max(1, Math.min(scleraChars.length - 1, sIdx))];
 
                 let sColor;
-                if (lum > 0.76) sColor = '#e2e2f0';
-                else if (lum > 0.54) sColor = '#a6a6ba';
-                else if (lum > 0.34) sColor = '#66667a';
-                else sColor = '#3a3a4a';
+                if (lum > 0.78) sColor = '#e8e8f5';
+                else if (lum > 0.60) sColor = '#b4b4c9';
+                else if (lum > 0.42) sColor = '#7c7c94';
+                else if (lum > 0.24) sColor = '#4d4d61';
+                else sColor = '#2e2e3d';
 
                 drawChar(ch, pxPx, pyPx, sColor);
                 continue;
               }
 
-              // Eyelid Rims & Lash Contour
+              // -------------------------------------------------------------
+              // 2. DETAILED EYELID RIMS, LASH FRINGE & ORBITAL CONTOURS
+              // -------------------------------------------------------------
               const distUpper = Math.abs(y - upperY);
               const distLower = Math.abs(y - lowerY);
-              const rimThickness = 0.028;
+              const upperRimThickness = 0.029;
+              const lowerRimThickness = 0.022;
 
-              if (absX <= 1.01 && (distUpper < rimThickness || distLower < rimThickness)) {
+              if (absX <= 1.015 && (distUpper < upperRimThickness || distLower < lowerRimThickness)) {
                 const isUpper = distUpper <= distLower;
                 let rimChar = '=';
-                if (absX > 0.88) {
+                if (absX > 0.90) {
                   rimChar = x < 0 ? '<' : '>';
-                } else if (absX > 0.42) {
+                } else if (absX > 0.44) {
                   rimChar = isUpper ? (x < 0 ? '/' : '\\') : (x < 0 ? '\\' : '/');
                 } else {
-                  rimChar = isUpper ? '=' : '-';
+                  rimChar = isUpper ? (distUpper < 0.013 ? '#' : '=') : '-';
                 }
 
-                const rimColor =
-                  isUpper && absX < 0.38 && hoverBoost > 0.25
-                    ? '#d8b4fe'
-                    : isUpper
-                    ? '#f1f1fa'
-                    : '#9a9ab0';
+                const rimColor = isUpper
+                  ? absX < 0.42 && energyBoost > 0.25
+                    ? '#e9d5ff'
+                    : '#f4f4fc'
+                  : '#9898b0';
                 drawChar(rimChar, pxPx, pyPx, rimColor);
                 continue;
               }
 
-              // Upper Eyelid Anatomical Fold Crease
-              if (absX < 0.84 && distCrease < 0.017 && y < upperY - 0.02) {
-                const creaseChar = absX > 0.48 ? (x < 0 ? '/' : '\\') : '~';
-                drawChar(creaseChar, pxPx, pyPx, 'rgba(168, 85, 247, 0.45)');
+              // Delicate Sculpted Upper Lash Fringe (Compresses organically on blink)
+              const lashBandH = (0.048 - blink * 0.032) * Math.pow(baseCurve, 0.45);
+              if (absX < 0.92 && y < upperY - upperRimThickness * 0.7 && y > upperY - upperRimThickness - lashBandH) {
+                if ((c + r) % 2 === 0) {
+                  const lashChar = x < -0.28 ? '/' : x > 0.28 ? '\\' : '|';
+                  drawChar(lashChar, pxPx, pyPx, energyBoost > 0.35 ? 'rgba(192, 132, 252, 0.62)' : 'rgba(216, 216, 234, 0.46)');
+                  continue;
+                }
+              }
+
+              // Upper Eyelid Anatomical Crease (Supratarsal Fold)
+              if (absX < 0.86 && Math.abs(y - creaseY) < 0.016 && y < upperY - 0.025) {
+                const creaseChar = absX > 0.50 ? (x < 0 ? '/' : '\\') : '~';
+                drawChar(creaseChar, pxPx, pyPx, 'rgba(168, 85, 247, 0.44)');
                 continue;
               }
 
-              // Lower Orbital Contour Shadow
-              const lowerFoldY = lowerOpen + 0.092 * Math.pow(baseCurve, 0.72);
-              if (absX < 0.72 && Math.abs(y - lowerFoldY) < 0.015 && y > lowerY + 0.025) {
-                drawChar('.', pxPx, pyPx, 'rgba(130, 130, 152, 0.32)');
+              // Soft Lower Waterline / Orbital Shadow Contour
+              if (absX < 0.76 && Math.abs(y - lowerFoldY) < 0.014 && y > lowerY + 0.022) {
+                const lowerContourChar = absX > 0.46 ? (x < 0 ? '\\' : '/') : '.';
+                drawChar(lowerContourChar, pxPx, pyPx, 'rgba(138, 138, 162, 0.30)');
                 continue;
               }
             }
 
-            // B. SUBTLE DIGITAL ASCII TEXTURE FIELD AROUND THE EYE
+            // ===============================================================
+            // B. RESTRAINED PERIPHERAL DIGITAL MATRIX & LIGHT FLICKER
+            // ===============================================================
             if (c % 4 === 0 && r % 3 === 0) {
-              const distNorm = Math.hypot(x * 0.78, y * 1.15);
-              if (distNorm > 0.82 && distNorm < 1.55) {
-                const pulse = Math.sin(c * 0.35 + r * 0.45 + timeSec * 0.6);
-                if (pulse > 0.52) {
-                  drawChar(pulse > 0.86 ? '+' : '·', pxPx, pyPx, 'rgba(139, 92, 246, 0.16)');
-                } else if (pulse < -0.55) {
-                  drawChar('.', pxPx, pyPx, 'rgba(255, 255, 255, 0.09)');
+              const distNorm = Math.hypot(x * 0.76, y * 1.12);
+              if (distNorm > 0.84 && distNorm < 1.62) {
+                const wave = Math.sin(c * 0.32 + r * 0.44 + timeSec * 0.55);
+                const microFlicker =
+                  !this.prefersReducedMotion && cellFrac > 0.965
+                    ? Math.sin(timeSec * 9.5 + c * 7.1)
+                    : 0;
+
+                if (microFlicker > 0.75) {
+                  drawChar('+', pxPx, pyPx, 'rgba(192, 132, 252, 0.30)');
+                } else if (wave > 0.56) {
+                  drawChar(wave > 0.88 ? '+' : '·', pxPx, pyPx, 'rgba(139, 92, 246, 0.16)');
+                } else if (wave < -0.58) {
+                  drawChar('.', pxPx, pyPx, 'rgba(255, 255, 255, 0.085)');
                 }
               }
             }
@@ -1687,67 +2214,56 @@
        ======================================================================= */
     const PAGE_METADATA = {
       home: {
-        title: 'AION CREATIVE UNION — We See Beyond',
+        title: 'AION HUB — AION Creative Union',
         eyebrow: 'PAGE 01 // HOME',
       },
       games: {
-        title: 'OUR GAMES — AION CREATIVE UNION',
+        title: 'OUR GAMES — AION HUB',
         eyebrow: 'PAGE 02 // GAMES',
       },
       collective: {
-        title: 'THE COLLECTIVE — AION CREATIVE UNION',
+        title: 'THE COLLECTIVE — AION HUB',
         eyebrow: 'PAGE 03 // COLLECTIVE',
       },
       connect: {
-        title: 'CONNECT — AION CREATIVE UNION',
+        title: 'CONNECT — AION HUB',
         eyebrow: 'PAGE 04 // CONNECT',
       },
     };
 
     function buildHomePage() {
       return `
-        <!-- PAGE 01 — HOME -->
-        <section aria-label="Home Hero" class="relative flex min-h-screen flex-col justify-between bg-transparent pt-28 pb-10 sm:pt-32 sm:pb-12">
-          <!-- Centered Hero Content Floating Above the Giant Persistent ASCII Eye -->
+        <!-- PAGE 01 — HOME (CINEMATIC OPENING ABOVE PERSISTENT ASCII EYE) -->
+        <section aria-label="AION HUB Opening" class="relative flex min-h-screen flex-col justify-between bg-transparent pt-24 pb-10 sm:pt-28 sm:pb-12">
+          <!-- Centered Hero Stage Floating Above the Giant Persistent ASCII Eye -->
           <div class="mx-auto my-auto flex w-full max-w-4xl flex-col items-center px-5 text-center sm:px-8">
-            <div class="hero-readability-veil flex flex-col items-center rounded-3xl px-4 py-10 sm:px-10 sm:py-14">
-              <!-- Optional Homepage Logo Slot (Displays custom logo when AION_LOGO_URL is set) -->
-              <div id="hero-logo-slot" data-aion-logo="hero" class="mb-6 hidden items-center justify-center"></div>
+            <div class="hero-readability-veil flex w-full flex-col items-center rounded-3xl px-4 py-8 sm:px-10 sm:py-12">
+              <!-- Reserved Center Stage for the Single Persistent Morphing Aion Logo -->
+              <div id="hero-logo-stage" aria-hidden="true" class="mb-6 flex w-full items-center justify-center sm:mb-8" style="height: var(--logo-hero-stage-h);"></div>
 
               <!-- Organization Name & Tagline -->
-              <div class="flex flex-col items-center gap-2">
-                <p class="font-mono text-[11px] font-medium uppercase tracking-[0.36em] text-violet-300 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xs">
+              <div class="flex flex-col items-center gap-2.5">
+                <h1 class="font-mono text-xs font-medium uppercase tracking-[0.4em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-sm">
                   AION CREATIVE UNION
-                </p>
-                <p class="text-xs font-light tracking-[0.08em] text-[#c2c2d2] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-sm">
+                </h1>
+                <p class="text-sm font-light tracking-[0.08em] text-[#c8c8d8] drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:text-base">
                   &ldquo;Where Imagination Becomes Reality.&rdquo;
                 </p>
               </div>
 
-              <!-- Hero Headline -->
-              <h1 class="mt-6 text-4xl font-semibold tracking-[0.16em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)] sm:mt-7 sm:text-6xl md:text-7xl">
-                WE SEE BEYOND.
-              </h1>
-
-              <!-- Supporting Text -->
-              <p class="mt-5 max-w-xl text-sm font-light leading-relaxed text-[#b9b9ca] drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:mt-6 sm:text-base md:text-lg">
-                Exploring ideas, creating experiences, and bringing imagination into reality.
-              </p>
-
-              <!-- Primary CTA Button (Routes to independent Games page) -->
+              <!-- Primary CTA Button (Smoothly scrolls to explore AION HUB & triggers logo morph) -->
               <div class="mt-9 sm:mt-11">
-                <a
-                  href="#/games"
-                  data-route="games"
+                <button
+                  type="button"
                   id="hero-explore-btn"
-                  data-eye-label="OPEN // GAMES PAGE"
+                  data-eye-label="EXPLORE // AION HUB"
                   class="group inline-flex items-center gap-3 rounded-lg border border-violet-500/70 bg-[#07070c]/75 px-7 py-3.5 font-mono text-xs font-medium tracking-[0.22em] text-white backdrop-blur-md transition-all duration-300 hover:border-violet-400 hover:bg-violet-600/25 hover:shadow-[0_0_28px_-6px_rgba(139,92,246,0.65)] sm:px-8 sm:py-4 sm:text-sm"
                 >
-                  <span>[ EXPLORE OUR GAMES ]</span>
-                  <svg class="h-4 w-4 text-violet-400 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-5-5m5 5l-5 5" />
+                  <span>[ EXPLORE AION HUB ]</span>
+                  <svg class="h-4 w-4 text-violet-400 transition-transform duration-300 group-hover:translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0l-5-5m5 5l5-5" />
                   </svg>
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -1763,18 +2279,18 @@
           </div>
         </section>
 
-        <!-- Home-Only Minimalist Manifesto & Studio Portals (Independent from other pages) -->
-        <section aria-label="AION Manifesto" class="relative bg-transparent py-24 sm:py-32">
+        <!-- Home-Only Manifesto & AION HUB Portals (Scroll space for logo morphing) -->
+        <section id="home-hub-section" aria-label="AION HUB Overview" class="relative bg-transparent py-24 sm:py-32">
           <div class="mx-auto max-w-6xl px-5 sm:px-8">
             <div class="reveal mb-14 flex flex-col justify-between gap-4 border-b border-white/[0.1] pb-8 md:flex-row md:items-end">
               <div>
                 <p class="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-violet-400">00 // VISION</p>
-                <h2 class="text-2xl font-semibold tracking-[0.14em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-3xl">
-                  THE AION ETHOS
+                <h2 class="text-2xl font-semibold tracking-[0.16em] text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:text-4xl">
+                  WE SEE BEYOND.
                 </h2>
               </div>
               <p class="max-w-md text-sm font-light text-[#a8a8ba] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-base">
-                Minimal form. Intentional craft. Interactive worlds shaped by human direction and emerging intelligence.
+                Exploring ideas, creating experiences, and bringing imagination into reality.
               </p>
             </div>
 
@@ -1787,7 +2303,7 @@
                 </p>
               </div>
 
-              <div class="reveal aion-card rounded-xl p-7" data-eye-watch data-eye-label="ETHOS // PRECISION">
+              <div class="reveal aion-card rounded-xl p-7" data-eye-watch data-eye-label="ETHOS // INTERACTION">
                 <span class="font-mono text-[11px] tracking-[0.28em] text-violet-400">02 // INTERACTION</span>
                 <h3 class="mt-4 text-lg font-semibold tracking-[0.06em] text-white">Living Interfaces</h3>
                 <p class="mt-3 text-sm font-light leading-relaxed text-[#9898aa]">
@@ -2187,6 +2703,7 @@
         if (!headerEl) return;
         isHidden = false;
         headerEl.classList.remove('header-hidden');
+        LogoMorphController.setHeaderHidden(false);
       }
 
       function hide() {
@@ -2195,6 +2712,7 @@
         if (mobileMenuEl && !mobileMenuEl.classList.contains('hidden')) return;
         isHidden = true;
         headerEl.classList.add('header-hidden');
+        LogoMorphController.setHeaderHidden(true);
       }
 
       function resetOnPageChange() {
@@ -2261,15 +2779,14 @@
     const MobileDrawer = (() => {
       let menuBtn = null;
       let mobileMenu = null;
-      let iconOpen = null;
-      let iconClose = null;
 
       function setOpen(nextOpen) {
         if (!mobileMenu || !menuBtn) return;
         mobileMenu.classList.toggle('hidden', !nextOpen);
-        if (iconOpen) iconOpen.classList.toggle('hidden', nextOpen);
-        if (iconClose) iconClose.classList.toggle('hidden', !nextOpen);
+        mobileMenu.classList.toggle('is-opening', nextOpen);
+        menuBtn.classList.toggle('is-open', nextOpen);
         menuBtn.setAttribute('aria-expanded', String(nextOpen));
+        document.body.classList.toggle('mobile-menu-open', nextOpen);
         if (nextOpen) HeaderController.show();
       }
 
@@ -2285,8 +2802,6 @@
       function init() {
         menuBtn = document.getElementById('mobile-menu-btn');
         mobileMenu = document.getElementById('mobile-menu');
-        iconOpen = document.getElementById('menu-icon-open');
-        iconClose = document.getElementById('menu-icon-close');
 
         if (menuBtn) {
           menuBtn.addEventListener('click', toggle);
@@ -2344,12 +2859,21 @@
         });
       }
 
-      function mountPage(route) {
+      function mountPage(route, isInitialBoot = false) {
         if (!viewEl) return;
 
         if (route === 'home') {
           viewEl.innerHTML = buildHomePage();
-          initLogoSystem();
+          const exploreBtn = document.getElementById('hero-explore-btn');
+          if (exploreBtn) {
+            exploreBtn.addEventListener('click', () => {
+              const hubSection = document.getElementById('home-hub-section');
+              if (hubSection) {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                hubSection.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+              }
+            });
+          }
         } else if (route === 'games') {
           viewEl.innerHTML = buildGamesPage();
           renderGames();
@@ -2367,8 +2891,12 @@
         updateNavIndicators(route);
         initPageReveals(viewEl);
 
+        // Sync persistent morphing logo with current route
+        // Immediate dock on non-home pages or initial boot; smooth restore when returning to Home
+        LogoMorphController.setRoute(route, { immediate: isInitialBoot || route !== 'home' });
+
         if (eyeInstance) {
-          eyeInstance.syncTelemetryElements(route);
+          eyeInstance.syncTelemetryElements(route, !isInitialBoot);
         }
       }
 
@@ -2408,13 +2936,14 @@
 
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const token = ++transitionToken;
+        const isInitialBoot = !currentRoute;
 
         const commitMount = () => {
           if (token !== transitionToken) return;
           currentRoute = route;
           window.scrollTo(0, 0);
           HeaderController.resetOnPageChange();
-          mountPage(route);
+          mountPage(route, isInitialBoot);
 
           if (!animate || prefersReduced) {
             viewEl.classList.remove('is-leaving', 'is-entering');
@@ -2495,7 +3024,8 @@
       hasBooted = true;
 
       try {
-        // 1. Initialize Custom Logo URL system (with graceful "AION." fallback)
+        // 1. Initialize Scroll-Transforming Logo Controller & Custom Logo URL
+        LogoMorphController.init();
         initLogoSystem();
 
         // 2. Boot the Persistent Fullscreen Interactive ASCII Eye background ONCE
@@ -2508,6 +3038,7 @@
           if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
               if (eyeInstance) eyeInstance.resize();
+              LogoMorphController.recalculate(true);
             });
           }
         }
@@ -2536,6 +3067,7 @@
     window.addEventListener('load', () => {
       bootAionSite();
       if (eyeInstance) eyeInstance.resize();
+      LogoMorphController.recalculate(true);
     });
   </script>
 </body>
